@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Travel Plan — Luxury Travel Dashboard</title>
+
+  <!-- Google Fonts: DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F5F0',
+            sidebar: '#EFECE5',
+            ink: '#24231F',
+            muted: '#89867E',
+            accent: '#B49A70',
+            sand: '#E9E5DC',
+          },
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Design Tokens & Custom Styles -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-cream text-ink font-sans antialiased">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-ink/30 backdrop-blur-xs hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <!-- 1. AI Travel Plan Logo -->
+      <div class="px-6 py-6 flex items-center justify-between border-b border-sand">
+        <a href="#dashboard" class="flex items-center gap-3 group" data-nav="dashboard">
+          <div class="w-9 h-9 rounded-xl bg-ink text-white flex items-center justify-center shadow-xs group-hover:bg-accent transition-colors">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="block text-base font-bold tracking-tight text-ink leading-none">AI Travel Plan</span>
+            <span class="block text-[11px] font-medium text-muted tracking-wide uppercase mt-1">Curated Journeys</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-muted hover:text-ink hover:bg-white/60" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+        <button type="button" class="sidebar-nav-item is-active" data-nav="dashboard">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 nav-icon"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="planner">
+          <i data-lucide="sparkles" class="w-4 h-4 nav-icon"></i>
+          <span>AI Trip Planner</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="explore">
+          <i data-lucide="globe" class="w-4 h-4 nav-icon"></i>
+          <span>Explore</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="trips">
+          <i data-lucide="luggage" class="w-4 h-4 nav-icon"></i>
+          <span>My Trips</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="budget">
+          <i data-lucide="wallet" class="w-4 h-4 nav-icon"></i>
+          <span>Budget Planner</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="saved">
+          <i data-lucide="bookmark" class="w-4 h-4 nav-icon"></i>
+          <span>Saved Places</span>
+          <span id="sidebarSavedBadge" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-ink border border-sand">2</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-nav="settings">
+          <i data-lucide="settings" class="w-4 h-4 nav-icon"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- 9. User Profile Section -->
+      <div class="p-4 border-t border-sand">
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white/70 border border-sand">
+          <img
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+            alt="Ananya Sharma"
+            class="w-10 h-10 rounded-full object-cover border border-sand"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-semibold text-ink truncate">Ananya Sharma</p>
+            <p class="text-xs text-muted truncate">Explorer · INR</p>
+          </div>
+          <button type="button" data-nav="settings" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-cream transition-colors" title="Account settings">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <div class="main-wrapper">
+      <!-- ==================== TOP NAVIGATION ==================== -->
+      <header class="top-nav px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl bg-white border border-sand text-ink hover:bg-sidebar transition-colors" aria-label="Open navigation">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-tight text-ink truncate">Dashboard</h1>
+            <p id="greetingText" class="text-xs sm:text-sm text-muted truncate">Good afternoon, Ananya — ready for your next escape?</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Search Bar -->
+          <div class="relative hidden md:block w-64 lg:w-72">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="globalSearchInput"
+              type="search"
+              placeholder="Search destinations or trips..."
+              class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-sand rounded-xl text-ink placeholder:text-muted focus:outline-none focus:border-accent transition-colors"
+              aria-label="Search destinations or trips"
+            />
+          </div>
+
+          <!-- Mobile Search Toggle -->
+          <button id="mobileSearchBtn" type="button" class="md:hidden p-2.5 rounded-xl bg-white border border-sand text-ink hover:bg-sidebar transition-colors" aria-label="Toggle search">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Notification Button & Dropdown -->
+          <div class="relative">
+            <button id="notificationBtn" type="button" class="relative p-2.5 rounded-xl bg-white border border-sand text-ink hover:bg-sidebar transition-colors" aria-label="Notifications" aria-expanded="false">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notificationDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
+            </button>
+            <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-sand rounded-2xl shadow-lg p-4 z-50">
+              <div class="flex items-center justify-between pb-3 border-b border-sand">
+                <span class="text-sm font-semibold text-ink">Notifications</span>
+                <button id="markNotificationsReadBtn" type="button" class="text-xs font-medium text-accent hover:underline">Mark all read</button>
+              </div>
+              <ul id="notificationList" class="divide-y divide-sand max-h-64 overflow-y-auto mt-1"></ul>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="relative">
+            <button id="profileDropdownBtn" type="button" class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-white border border-sand hover:bg-sidebar/60 transition-colors" aria-expanded="false">
+              <img
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+                alt="Ananya Sharma"
+                class="w-7 h-7 rounded-full object-cover"
+              />
+              <span class="hidden sm:inline text-sm font-medium text-ink">Ananya</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
+            </button>
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white border border-sand rounded-2xl shadow-lg py-2 z-50">
+              <div class="px-4 py-2 border-b border-sand">
+                <p class="text-sm font-semibold text-ink">Ananya Sharma</p>
+                <p class="text-xs text-muted">ananya@aitravelplan.app</p>
+              </div>
+              <button type="button" data-nav="trips" class="w-full px-4 py-2 text-left text-sm text-ink hover:bg-cream flex items-center gap-2.5">
+                <i data-lucide="luggage" class="w-4 h-4 text-muted"></i>
+                <span>My Trips</span>
+              </button>
+              <button type="button" data-nav="saved" class="w-full px-4 py-2 text-left text-sm text-ink hover:bg-cream flex items-center gap-2.5">
+                <i data-lucide="bookmark" class="w-4 h-4 text-muted"></i>
+                <span>Saved Places</span>
+              </button>
+              <button type="button" data-nav="settings" class="w-full px-4 py-2 text-left text-sm text-ink hover:bg-cream flex items-center gap-2.5">
+                <i data-lucide="settings" class="w-4 h-4 text-muted"></i>
+                <span>Settings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Search Bar (Expandable) -->
+      <div id="mobileSearchContainer" class="hidden md:hidden px-4 py-3 bg-cream border-b border-sand">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="mobileSearchInput"
+            type="search"
+            placeholder="Search destinations or trips..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-sand rounded-xl text-ink placeholder:text-muted focus:outline-none focus:border-accent"
+          />
+        </div>
+      </div>
+
+      <!-- ==================== MAIN CONTENT ==================== -->
+      <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1400px] w-full mx-auto">
+
+        <!-- VIEW: DASHBOARD (STAGE 1) -->
+        <div id="view-dashboard" class="space-y-8">
+
+          <!-- SECTION 1: WELCOME HERO -->
+          <section class="relative overflow-hidden rounded-2xl border border-sand shadow-sm min-h-[260px] sm:min-h-[300px] flex items-end" aria-label="Welcome Hero">
+            <img
+              src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=85"
+              alt="Scenic alpine valley at golden hour"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/35 to-ink/10"></div>
+            <div class="relative z-10 p-6 sm:p-8 lg:p-10 w-full flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div class="max-w-xl text-white">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 backdrop-blur-md border border-white/20 text-white/95 mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-accent"></i>
+                  <span>Editorial AI Concierge</span>
+                </span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+                  Design your next journey with quiet precision.
+                </h2>
+                <p class="mt-2.5 text-sm sm:text-base text-white/85 leading-relaxed">
+                  Discover curated destinations, build day-by-day itineraries tailored to your pace, and track estimated budgets in one calm workspace.
+                </p>
+              </div>
+              <div class="shrink-0">
+                <button id="heroStartPlanningBtn" type="button" class="btn-accent px-6 py-3.5 text-sm font-semibold inline-flex items-center gap-2 shadow-md">
+                  <span>Start Planning</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 4: TRAVEL OVERVIEW (Top Summary Strip) -->
+          <section aria-label="Travel Overview">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+              <div class="luxury-card p-5 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider text-muted">Total Trips</p>
+                  <p id="statTotalTrips" class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">0</p>
+                  <p class="text-xs text-muted mt-1">Active &amp; planned itineraries</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-cream border border-sand flex items-center justify-center text-accent">
+                  <i data-lucide="map" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <div class="luxury-card p-5 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider text-muted">Saved Destinations</p>
+                  <p id="statSavedCount" class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">0</p>
+                  <p class="text-xs text-muted mt-1">Curated wishlist places</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-cream border border-sand flex items-center justify-center text-accent">
+                  <i data-lucide="heart" class="w-5 h-5"></i>
+                </div>
+              </div>
+
+              <div class="luxury-card p-5 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-wider text-muted">Planned Budget</p>
+                  <p id="statPlannedBudget" class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">₹0</p>
+                  <p class="text-xs text-muted mt-1">Estimated across trips</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-cream border border-sand flex items-center justify-center text-accent">
+                  <i data-lucide="indian-rupee" class="w-5 h-5"></i>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 2: QUICK TRIP PLANNER -->
+          <section id="quickPlannerSection" class="luxury-card p-6 sm:p-7" aria-label="Quick Trip Planner">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="text-lg font-bold text-ink">Quick Trip Planner</h3>
+                <p class="text-sm text-muted">Draft a trip in seconds and add it directly to your upcoming schedule.</p>
+              </div>
+              <span class="text-xs font-medium text-muted bg-cream border border-sand px-3 py-1 rounded-full self-start sm:self-auto">
+                Estimates in INR (₹)
+              </span>
+            </div>
+
+            <form id="quickTripForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end" novalidate>
+              <div class="lg:col-span-2">
+                <label for="qtDestination" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Destination</label>
+                <input id="qtDestination" name="destination" type="text" placeholder="e.g., Kyoto, Japan" class="input-luxury" required />
+              </div>
+
+              <div>
+                <label for="qtStartDate" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Start Date</label>
+                <input id="qtStartDate" name="startDate" type="date" class="input-luxury" required />
+              </div>
+
+              <div>
+                <label for="qtDuration" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Duration (Days)</label>
+                <input id="qtDuration" name="duration" type="number" min="1" max="60" value="5" class="input-luxury" required />
+              </div>
+
+              <div>
+                <label for="qtTravelers" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Travelers</label>
+                <input id="qtTravelers" name="travelers" type="number" min="1" max="20" value="2" class="input-luxury" required />
+              </div>
+
+              <div>
+                <label for="qtBudget" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Budget (INR)</label>
+                <input id="qtBudget" name="budget" type="number" min="5000" step="1000" placeholder="120000" class="input-luxury" required />
+              </div>
+
+              <div class="sm:col-span-2 lg:col-span-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <p id="quickFormError" class="text-xs font-medium text-red-700 hidden"></p>
+                <button type="submit" class="btn-primary px-6 py-2.5 text-sm inline-flex items-center justify-center gap-2 sm:ml-auto">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Create My Trip</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- SECTION 3: POPULAR DESTINATIONS -->
+          <section aria-label="Popular Destinations">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-ink">Popular Destinations</h3>
+                <p class="text-sm text-muted">Editorial picks with estimated starting budgets. Save favourites or inspect details.</p>
+              </div>
+              <button type="button" data-nav="explore" class="text-sm font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+                <span>Explore all destinations</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="destinationsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+            <div id="destinationsEmptyState" class="hidden luxury-card p-10 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto text-muted mb-3">
+                <i data-lucide="search-x" class="w-5 h-5"></i>
+              </div>
+              <p class="text-base font-semibold text-ink">No matching destinations found</p>
+              <p class="text-sm text-muted mt-1">Try clearing your search filter to view all curated destinations.</p>
+            </div>
+          </section>
+
+          <!-- SECTION 5: UPCOMING TRIPS -->
+          <section aria-label="Upcoming Trips">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-ink">Upcoming Trips</h3>
+                <p class="text-sm text-muted">Your scheduled escapes and draft travel plans.</p>
+              </div>
+              <button type="button" data-nav="trips" class="text-sm font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+                <span>Manage all trips</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="upcomingTripsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+            <div id="tripsEmptyState" class="hidden luxury-card p-10 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto text-muted mb-3">
+                <i data-lucide="luggage" class="w-5 h-5"></i>
+              </div>
+              <p class="text-base font-semibold text-ink">No upcoming trips match your filter</p>
+              <p class="text-sm text-muted mt-1">Use the Quick Trip Planner above to create a new itinerary.</p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- VIEW: STAGE PLACEHOLDER (For Stage 2-8 Routes during Stage 1) -->
+        <div id="view-stage-placeholder" class="hidden">
+          <div class="luxury-card p-8 sm:p-12 text-center max-w-2xl mx-auto mt-6">
+            <div class="w-14 h-14 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto text-accent mb-4">
+              <i id="placeholderIcon" data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <span id="placeholderStageBadge" class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sidebar text-muted border border-sand mb-3">
+              Upcoming Stage
+            </span>
+            <h2 id="placeholderTitle" class="text-2xl font-bold text-ink">Module Title</h2>
+            <p id="placeholderDesc" class="text-sm sm:text-base text-muted mt-2 leading-relaxed">
+              This module is scheduled for the next implementation stage.
+            </p>
+            <div class="mt-6 flex items-center justify-center gap-3">
+              <button id="backToDashboardBtn" type="button" class="btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Dashboard</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DESTINATION DETAILS MODAL ==================== -->
+  <div id="destinationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDestTitle">
+    <div class="bg-white border border-sand rounded-2xl max-w-xl w-full overflow-hidden shadow-xl">
+      <div class="relative h-56 sm:h-64">
+        <img id="modalDestImg" src="" alt="" class="w-full h-full object-cover" />
+        <button id="closeDestModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-ink flex items-center justify-center hover:bg-white shadow-sm" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p id="modalDestCountry" class="text-xs font-semibold uppercase tracking-wider text-accent"></p>
+            <h3 id="modalDestTitle" class="text-2xl font-bold text-ink mt-0.5"></h3>
+          </div>
+          <span id="modalDestRating" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-cream border border-sand text-ink"></span>
+        </div>
+        <p id="modalDestDesc" class="text-sm text-muted leading-relaxed mt-3"></p>
+        <div class="mt-4 flex flex-wrap gap-2" id="modalDestTags"></div>
+        <div class="mt-6 pt-4 border-t border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="block text-xs text-muted">Estimated starting budget</span>
+            <span id="modalDestBudget" class="text-lg font-bold text-ink"></span>
+          </div>
+          <button id="modalPlanHereBtn" type="button" class="btn-accent px-5 py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Plan a Trip Here</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRIP PREVIEW MODAL ==================== -->
+  <div id="tripModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTripTitle">
+    <div class="bg-white border border-sand rounded-2xl max-w-lg w-full overflow-hidden shadow-xl">
+      <div class="relative h-44">
+        <img id="modalTripImg" src="" alt="" class="w-full h-full object-cover" />
+        <button id="closeTripModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-ink flex items-center justify-center hover:bg-white shadow-sm" aria-label="Close modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="flex items-center justify-between gap-3">
+          <h3 id="modalTripTitle" class="text-xl font-bold text-ink"></h3>
+          <span id="modalTripStatus" class="text-xs font-semibold px-3 py-1 rounded-full"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-4 p-4 rounded-xl bg-cream border border-sand text-sm">
+          <div>
+            <span class="block text-xs text-muted">Travel Dates</span>
+            <span id="modalTripDates" class="font-semibold text-ink"></span>
+          </div>
+          <div>
+            <span class="block text-xs text-muted">Travelers</span>
+            <span id="modalTripTravelers" class="font-semibold text-ink"></span>
+          </div>
+          <div>
+            <span class="block text-xs text-muted">Duration</span>
+            <span id="modalTripDuration" class="font-semibold text-ink"></span>
+          </div>
+          <div>
+            <span class="block text-xs text-muted">Estimated Budget</span>
+            <span id="modalTripBudget" class="font-semibold text-ink"></span>
+          </div>
+        </div>
+        <p class="text-xs text-muted mt-4">
+          Note: All budget figures are initial estimates. Full AI itinerary editing and expense tracking will be enabled in upcoming stages.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modular Vanilla JavaScript -->
+  <script src="./js/data.js"></script>
+  <script src="./js/components.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
