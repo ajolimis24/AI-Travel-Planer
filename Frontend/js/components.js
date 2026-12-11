@@ -4,7 +4,7 @@
 
 window.AppComponents = {
   escapeHtml(value) {
-    return String(value)
+    return String(value ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -35,8 +35,12 @@ window.AppComponents = {
 
   getStatusBadgeClass(status) {
     const normalized = String(status || '').toLowerCase();
-    if (normalized === 'confirmed') return 'badge-confirmed';
-    if (normalized === 'planning') return 'badge-planning';
+    if (normalized === 'confirmed' || normalized === 'upcoming' || normalized === 'completed') {
+      return 'badge-confirmed';
+    }
+    if (normalized === 'planning' || normalized === 'ongoing') {
+      return 'badge-planning';
+    }
     return 'badge-draft';
   },
 
@@ -45,11 +49,12 @@ window.AppComponents = {
     const country = this.escapeHtml(dest.country);
     const budget = this.formatInr(dest.startingBudgetInr);
     const isSaved = Boolean(dest.saved);
+    const id = this.escapeHtml(dest.id);
 
-    const ratingBadge = dest.verified
+    const ratingBadge = dest.verified && dest.rating
       ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 text-ink shadow-xs">
            <i data-lucide="star" class="w-3.5 h-3.5 text-accent fill-accent"></i>
-           <span>${dest.rating.toFixed(1)}</span>
+           <span>${Number(dest.rating).toFixed(1)}</span>
            <span class="text-muted font-normal">· Verified</span>
          </span>`
       : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-white/90 text-muted shadow-xs">
@@ -65,14 +70,12 @@ window.AppComponents = {
             class="destination-img w-full h-full object-cover"
             loading="lazy"
           />
-          <div class="absolute top-3 left-3">
-            ${ratingBadge}
-          </div>
+          <div class="absolute top-3 left-3">${ratingBadge}</div>
           <button
             type="button"
             class="fav-btn ${isSaved ? 'is-saved' : ''} absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-ink flex items-center justify-center shadow-xs transition-colors"
             data-action="toggle-fav"
-            data-id="${this.escapeHtml(dest.id)}"
+            data-id="${id}"
             aria-label="${isSaved ? 'Remove from saved places' : 'Save destination'}"
             aria-pressed="${isSaved}"
           >
@@ -96,7 +99,7 @@ window.AppComponents = {
               type="button"
               class="btn-secondary px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
               data-action="view-dest"
-              data-id="${this.escapeHtml(dest.id)}"
+              data-id="${id}"
             >
               <span>View Details</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
@@ -107,11 +110,20 @@ window.AppComponents = {
     `;
   },
 
-  renderTripCard(trip) {
+  renderTripCard(trip, showManagementActions = false) {
     const dest = this.escapeHtml(trip.destination);
+    const title = this.escapeHtml(trip.title || trip.destination);
     const dateRange = this.formatDateRange(trip.startDate, trip.durationDays);
     const badgeClass = this.getStatusBadgeClass(trip.status);
     const budget = this.formatInr(trip.budgetInr);
+    const id = this.escapeHtml(trip.id);
+
+    const actions = showManagementActions
+      ? `<div class="flex items-center gap-2">
+           <button type="button" class="text-xs font-semibold text-ink hover:text-accent" data-action="open-itinerary" data-id="${id}">Itinerary</button>
+           <button type="button" class="text-xs font-semibold text-red-700 hover:underline" data-action="delete-trip" data-id="${id}">Delete</button>
+         </div>`
+      : `<button type="button" class="text-xs font-semibold text-accent hover:underline shrink-0" data-action="view-trip" data-id="${id}">Preview</button>`;
 
     return `
       <article class="luxury-card luxury-card-hover overflow-hidden flex flex-col">
@@ -129,8 +141,9 @@ window.AppComponents = {
 
         <div class="p-5 flex-1 flex flex-col justify-between gap-4">
           <div>
-            <h4 class="text-base font-bold text-ink">${dest}</h4>
-            <div class="flex items-center gap-2 text-xs text-muted mt-1.5">
+            <h4 class="text-base font-bold text-ink">${title}</h4>
+            <p class="text-xs text-muted mt-0.5">${dest}</p>
+            <div class="flex items-center gap-2 text-xs text-muted mt-2">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-accent"></i>
               <span>${this.escapeHtml(dateRange)}</span>
             </div>
@@ -140,17 +153,77 @@ window.AppComponents = {
             <div class="text-muted">
               <span class="font-semibold text-ink">${trip.durationDays}d</span> · ${trip.travelers} ${trip.travelers === 1 ? 'traveler' : 'travelers'} · Est. <span class="font-semibold text-ink">${budget}</span>
             </div>
-            <button
-              type="button"
-              class="text-xs font-semibold text-accent hover:underline shrink-0"
-              data-action="view-trip"
-              data-id="${this.escapeHtml(trip.id)}"
-            >
-              Preview
-            </button>
+            ${actions}
           </div>
         </div>
       </article>
+    `;
+  },
+
+  renderGeneratedItinerary(plan) {
+    const daysHtml = (plan.days || []).map((day) => {
+      const itemsHtml = (day.activities || []).map((act) => `
+        <div class="p-3.5 rounded-xl bg-cream border border-sand flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-accent">${this.escapeHtml(act.time || 'Activity')}</span>
+            <p class="text-sm font-bold text-ink mt-0.5">${this.escapeHtml(act.activity)}</p>
+            <p class="text-xs text-muted mt-0.5">${this.escapeHtml(act.description || '')}</p>
+            ${act.location ? `<p class="text-[11px] text-muted mt-1">Location: ${this.escapeHtml(act.location)}</p>` : ''}
+          </div>
+          <span class="text-xs font-semibold text-ink shrink-0">Est. ${this.formatInr(act.estimatedCost || 0)}</span>
+        </div>
+      `).join('');
+
+      return `
+        <div class="luxury-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-sand pb-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-accent">Day ${day.day}</span>
+              <h4 class="text-base font-bold text-ink">${this.escapeHtml(day.theme || 'Curated Exploration')}</h4>
+            </div>
+            ${day.date ? `<span class="text-xs text-muted">${this.escapeHtml(day.date)}</span>` : ''}
+          </div>
+          <div class="space-y-2.5">${itemsHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    const breakdown = plan.budgetBreakdown || {};
+    const breakdownHtml = Object.entries(breakdown).map(([cat, val]) => `
+      <div class="p-3 rounded-xl bg-cream border border-sand">
+        <span class="block text-[11px] uppercase tracking-wide text-muted">${this.escapeHtml(cat)}</span>
+        <span class="text-sm font-bold text-ink">${this.formatInr(val)}</span>
+      </div>
+    `).join('');
+
+    const tipsHtml = (plan.travelTips || []).map((tip) => `<li>${this.escapeHtml(tip)}</li>`).join('');
+
+    return `
+      <div class="luxury-card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-accent">AI-Generated Suggestion</span>
+            <h3 class="text-2xl font-bold text-ink mt-0.5">${this.escapeHtml(plan.tripTitle || plan.destination)}</h3>
+            <p class="text-sm text-muted mt-1">${this.escapeHtml(plan.overview || '')}</p>
+          </div>
+          <button id="saveAiTripBtn" type="button" class="btn-primary px-5 py-2.5 text-sm font-semibold shrink-0 inline-flex items-center gap-2">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+            <span>Save Trip to My Trips</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">${breakdownHtml}</div>
+        ${plan.disclaimer ? `<p class="text-xs text-muted italic">${this.escapeHtml(plan.disclaimer)}</p>` : ''}
+      </div>
+
+      <div class="space-y-4">${daysHtml}</div>
+
+      ${tipsHtml ? `
+        <div class="luxury-card p-5">
+          <h4 class="text-sm font-bold text-ink mb-2">Travel Tips</h4>
+          <ul class="list-disc pl-5 text-xs sm:text-sm text-muted space-y-1">${tipsHtml}</ul>
+        </div>
+      ` : ''}
     `;
   },
 

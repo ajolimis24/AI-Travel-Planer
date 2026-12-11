@@ -1,56 +1,77 @@
-# AI Travel Plan
+# AI Travel Plan — Full-Stack Application
 
-An intelligent, minimal luxury travel planning web application that combines destination discovery, AI-generated itineraries, budget estimation, and trip management in one centralized dashboard.
-
----
-
-## Development Progress
-
-- [x] **Stage 1 — Dashboard UI** (Completed)
-- [ ] **Stage 2 — AI Trip Planner UI**
-- [ ] **Stage 3 — AI Itinerary UI**
-- [ ] **Stage 4 — Explore Destinations**
-- [ ] **Stage 5 — Budget Planner**
-- [ ] **Stage 6 — My Trips and Saved Places**
-- [ ] **Stage 7 — Spring Boot Backend**
-- [ ] **Stage 8 — AI Integration**
-- [ ] **Stage 9 — Authentication**
-- [ ] **Stage 10 — Testing and Deployment**
+A full-stack, minimal luxury AI-powered travel planning platform built with **HTML5, Tailwind CSS, Vanilla JavaScript**, **Java 21, Spring Boot 3.5, Spring Security (JWT), Spring Data JPA, MySQL**, and **Google Gemini (Spring AI)**.
 
 ---
 
-## Stage 1 — Dashboard UI
-
-### Folder Structure
+## Project Structure
 
 ```text
 AI-Travel-Planer/
-├── Backend/                 # Reserved for Spring Boot backend (Stage 7+)
 ├── Frontend/
-│   ├── index.html           # Main Dashboard shell & modals
+│   ├── index.html           # Dashboard, AI Planner, Explore, My Trips, Budget, Saved, Settings & Auth Modal
 │   ├── css/
-│   │   ├── tokens.css       # Design system color, typography, radius & shadow tokens
+│   │   ├── tokens.css       # Design system tokens
 │   │   └── styles.css       # Layout, sidebar, card, form & responsive styles
 │   └── js/
-│       ├── data.js          # Sample destinations, trips, notifications & stage metadata
-│       ├── components.js    # Reusable card/item renderers & INR/date formatters
-│       └── app.js           # State management, search, quick planner & modal logic
+│       ├── api.js           # Centralized Fetch API client (http://localhost:8080/api) + JWT attachment
+│       ├── auth.js          # Login / Register / Session controller
+│       ├── data.js          # Notifications & fallback metadata
+│       ├── components.js    # Reusable card, itinerary & budget renderers
+│       └── app.js           # Full-stack UI controller
+├── ai-travel-planner-backend/
+│   ├── pom.xml
+│   ├── .env.example
+│   └── src/main/java/com/travelplanner/
+│       ├── config/          # SecurityConfig, CorsConfig, GeminiConfig, OpenApiConfig, DataInitializer
+│       ├── controller/      # Health, Auth, Destination, Trip, Itinerary, Budget, SavedDestination, AIItinerary
+│       ├── dto/             # Request & Response DTOs
+│       ├── entity/          # User, Destination, Trip, ItineraryDay, ItineraryItem, BudgetItem, SavedDestination
+│       ├── enums/           # UserRole, TripStatus, ExpenseCategory, BookingStatus, TravelStyle
+│       ├── exception/       # GlobalExceptionHandler & custom exceptions
+│       ├── integration/     # GeminiClient
+│       ├── repository/      # Spring Data JPA repositories
+│       ├── security/        # JwtTokenProvider, JwtAuthenticationFilter, CustomUserDetailsService
+│       └── service/         # Auth, Destination, Trip, SavedDestination, AIItinerary, Health
 └── README.md
 ```
 
-### Design Tokens
+---
 
-| Token | Value | Usage |
-|---|---|---|
-| `--color-bg` | `#F7F5F0` | Main page background |
-| `--color-card` | `#FFFFFF` | Card & modal surface |
-| `--color-sidebar` | `#EFECE5` | Fixed left sidebar |
-| `--color-text-primary` | `#24231F` | Headings & primary body copy |
-| `--color-text-secondary` | `#89867E` | Labels & secondary metadata |
-| `--color-accent` | `#B49A70` | Primary accents & highlights |
-| `--color-border` | `#E9E5DC` | Hairline dividers & card borders |
+## Backend REST Endpoints (`/api`)
 
-### How to Run (Stage 1)
+- **Health**: `GET /api/health`, `GET /api/v1/health`, `GET /api/v1/health/db`, `GET /api/v1/health/ai`
+- **Auth**: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- **Destinations**: `GET /api/destinations`, `GET /api/destinations/{id}`, `GET /api/destinations/search`
+- **Trips**: `POST /api/trips`, `GET /api/trips`, `GET /api/trips/{id}`, `PUT /api/trips/{id}`, `DELETE /api/trips/{id}`
+- **Itinerary**: `GET /api/trips/{tripId}/itinerary`, `PUT /api/itinerary-items/{id}`, `DELETE /api/itinerary-items/{id}`
+- **Budget**: `GET /api/trips/{tripId}/budget`, `PUT /api/trips/{tripId}/budget`
+- **Saved Destinations**: `GET /api/saved-destinations`, `POST /api/saved-destinations/{destinationId}`, `DELETE /api/saved-destinations/{destinationId}`
+- **AI Itinerary**: `POST /api/ai/itineraries/generate`
 
-1. Open `Frontend/index.html` directly in a modern browser, or serve the `Frontend/` folder with any static server (e.g., VS Code Live Server or `npx serve Frontend` / `python -m http.server 5500 --directory Frontend`).
-2. Test at desktop (`>= 1024px`), tablet (`768px`), and mobile (`375px`) viewport widths.
+---
+
+## How to Run Full-Stack
+
+### 1. Start the Spring Boot Backend
+Set your MySQL and Gemini environment variables (see `ai-travel-planner-backend/.env.example`), then run:
+
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/ai_travel_plan?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "your_mysql_password"
+$env:GEMINI_API_KEY = "your_gemini_api_key"
+cd ai-travel-planner-backend
+.\mvnw.cmd spring-boot:run
+```
+
+Backend runs on `http://localhost:8080` (Swagger UI: `http://localhost:8080/swagger-ui/index.html`).
+
+### 2. Start the Frontend
+Serve `Frontend/` on `http://127.0.0.1:5500` (e.g., VS Code Live Server or Python):
+
+```powershell
+python -m http.server 5500 --directory Frontend
+```
+
+Open `http://127.0.0.1:5500` in your browser. Click **Sign In** → **Use Demo Credentials** (`ananya@aitravelplan.app` / `Travel@2027`) or create a new account.

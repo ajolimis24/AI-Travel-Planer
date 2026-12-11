@@ -88,7 +88,7 @@
         <button type="button" class="sidebar-nav-item" data-nav="saved">
           <i data-lucide="bookmark" class="w-4 h-4 nav-icon"></i>
           <span>Saved Places</span>
-          <span id="sidebarSavedBadge" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-ink border border-sand">2</span>
+          <span id="sidebarSavedBadge" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-ink border border-sand">0</span>
         </button>
         <button type="button" class="sidebar-nav-item" data-nav="settings">
           <i data-lucide="settings" class="w-4 h-4 nav-icon"></i>
@@ -99,16 +99,14 @@
       <!-- 9. User Profile Section -->
       <div class="p-4 border-t border-sand">
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white/70 border border-sand">
-          <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-            alt="Ananya Sharma"
-            class="w-10 h-10 rounded-full object-cover border border-sand"
-          />
-          <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold text-ink truncate">Ananya Sharma</p>
-            <p class="text-xs text-muted truncate">Explorer · INR</p>
+          <div class="w-10 h-10 rounded-full bg-sidebar border border-sand flex items-center justify-center text-ink font-bold text-sm shrink-0" id="sidebarAvatarInitial">
+            G
           </div>
-          <button type="button" data-nav="settings" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-cream transition-colors" title="Account settings">
+          <div class="min-w-0 flex-1">
+            <p id="sidebarUserName" class="text-sm font-semibold text-ink truncate">Guest Explorer</p>
+            <p id="sidebarUserSub" class="text-xs text-muted truncate">Sign in to sync</p>
+          </div>
+          <button id="sidebarAuthActionBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-cream transition-colors" title="Account">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -125,7 +123,7 @@
           </button>
           <div class="min-w-0">
             <h1 id="pageTitle" class="text-lg sm:text-xl font-bold tracking-tight text-ink truncate">Dashboard</h1>
-            <p id="greetingText" class="text-xs sm:text-sm text-muted truncate">Good afternoon, Ananya — ready for your next escape?</p>
+            <p id="greetingText" class="text-xs sm:text-sm text-muted truncate">Welcome to AI Travel Plan — your calm travel workspace.</p>
           </div>
         </div>
 
@@ -162,21 +160,23 @@
             </div>
           </div>
 
-          <!-- User Profile Dropdown -->
-          <div class="relative">
+          <!-- Sign In Button (shown when logged out) -->
+          <button id="topSignInBtn" type="button" class="btn-primary px-4 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In</span>
+          </button>
+
+          <!-- User Profile Dropdown (shown when logged in) -->
+          <div id="topProfileContainer" class="relative hidden">
             <button id="profileDropdownBtn" type="button" class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-white border border-sand hover:bg-sidebar/60 transition-colors" aria-expanded="false">
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-                alt="Ananya Sharma"
-                class="w-7 h-7 rounded-full object-cover"
-              />
-              <span class="hidden sm:inline text-sm font-medium text-ink">Ananya</span>
+              <div id="topAvatarInitial" class="w-7 h-7 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center">A</div>
+              <span id="topUserName" class="hidden sm:inline text-sm font-medium text-ink">User</span>
               <i data-lucide="chevron-down" class="w-4 h-4 text-muted"></i>
             </button>
-            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white border border-sand rounded-2xl shadow-lg py-2 z-50">
+            <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-sand rounded-2xl shadow-lg py-2 z-50">
               <div class="px-4 py-2 border-b border-sand">
-                <p class="text-sm font-semibold text-ink">Ananya Sharma</p>
-                <p class="text-xs text-muted">ananya@aitravelplan.app</p>
+                <p id="dropdownUserName" class="text-sm font-semibold text-ink truncate">User</p>
+                <p id="dropdownUserEmail" class="text-xs text-muted truncate">user@example.com</p>
               </div>
               <button type="button" data-nav="trips" class="w-full px-4 py-2 text-left text-sm text-ink hover:bg-cream flex items-center gap-2.5">
                 <i data-lucide="luggage" class="w-4 h-4 text-muted"></i>
@@ -190,6 +190,12 @@
                 <i data-lucide="settings" class="w-4 h-4 text-muted"></i>
                 <span>Settings</span>
               </button>
+              <div class="border-t border-sand mt-1 pt-1">
+                <button id="dropdownLogoutBtn" type="button" class="w-full px-4 py-2 text-left text-sm text-red-700 hover:bg-cream flex items-center gap-2.5">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -211,7 +217,7 @@
       <!-- ==================== MAIN CONTENT ==================== -->
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-[1400px] w-full mx-auto">
 
-        <!-- VIEW: DASHBOARD (STAGE 1) -->
+        <!-- VIEW: DASHBOARD -->
         <div id="view-dashboard" class="space-y-8">
 
           <!-- SECTION 1: WELCOME HERO -->
@@ -244,7 +250,7 @@
             </div>
           </section>
 
-          <!-- SECTION 4: TRAVEL OVERVIEW (Top Summary Strip) -->
+          <!-- SECTION 4: TRAVEL OVERVIEW -->
           <section aria-label="Travel Overview">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
               <div class="luxury-card p-5 flex items-center justify-between">
@@ -287,7 +293,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
               <div>
                 <h3 class="text-lg font-bold text-ink">Quick Trip Planner</h3>
-                <p class="text-sm text-muted">Draft a trip in seconds and add it directly to your upcoming schedule.</p>
+                <p class="text-sm text-muted">Save a trip directly to your MySQL-backed schedule.</p>
               </div>
               <span class="text-xs font-medium text-muted bg-cream border border-sand px-3 py-1 rounded-full self-start sm:self-auto">
                 Estimates in INR (₹)
@@ -317,12 +323,12 @@
 
               <div>
                 <label for="qtBudget" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Budget (INR)</label>
-                <input id="qtBudget" name="budget" type="number" min="5000" step="1000" placeholder="120000" class="input-luxury" required />
+                <input id="qtBudget" name="budget" type="number" min="1000" step="1000" placeholder="120000" class="input-luxury" required />
               </div>
 
               <div class="sm:col-span-2 lg:col-span-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <p id="quickFormError" class="text-xs font-medium text-red-700 hidden"></p>
-                <button type="submit" class="btn-primary px-6 py-2.5 text-sm inline-flex items-center justify-center gap-2 sm:ml-auto">
+                <button id="quickSubmitBtn" type="submit" class="btn-primary px-6 py-2.5 text-sm inline-flex items-center justify-center gap-2 sm:ml-auto">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                   <span>Create My Trip</span>
                 </button>
@@ -335,7 +341,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-ink">Popular Destinations</h3>
-                <p class="text-sm text-muted">Editorial picks with estimated starting budgets. Save favourites or inspect details.</p>
+                <p class="text-sm text-muted">Curated destinations from the backend catalog. Save favourites or inspect details.</p>
               </div>
               <button type="button" data-nav="explore" class="text-sm font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors">
                 <span>Explore all destinations</span>
@@ -350,7 +356,7 @@
                 <i data-lucide="search-x" class="w-5 h-5"></i>
               </div>
               <p class="text-base font-semibold text-ink">No matching destinations found</p>
-              <p class="text-sm text-muted mt-1">Try clearing your search filter to view all curated destinations.</p>
+              <p class="text-sm text-muted mt-1">Try adjusting your search or verify the backend server is running.</p>
             </div>
           </section>
 
@@ -359,7 +365,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-ink">Upcoming Trips</h3>
-                <p class="text-sm text-muted">Your scheduled escapes and draft travel plans.</p>
+                <p class="text-sm text-muted">Your personal trips synced with Spring Boot &amp; MySQL.</p>
               </div>
               <button type="button" data-nav="trips" class="text-sm font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 self-start sm:self-auto transition-colors">
                 <span>Manage all trips</span>
@@ -373,36 +379,202 @@
               <div class="w-12 h-12 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto text-muted mb-3">
                 <i data-lucide="luggage" class="w-5 h-5"></i>
               </div>
-              <p class="text-base font-semibold text-ink">No upcoming trips match your filter</p>
-              <p class="text-sm text-muted mt-1">Use the Quick Trip Planner above to create a new itinerary.</p>
+              <p id="tripsEmptyTitle" class="text-base font-semibold text-ink">No upcoming trips yet</p>
+              <p id="tripsEmptySubtitle" class="text-sm text-muted mt-1">Sign in or use the Quick Trip Planner above to create your first trip.</p>
             </div>
           </section>
 
         </div>
 
-        <!-- VIEW: STAGE PLACEHOLDER (For Stage 2-8 Routes during Stage 1) -->
-        <div id="view-stage-placeholder" class="hidden">
-          <div class="luxury-card p-8 sm:p-12 text-center max-w-2xl mx-auto mt-6">
-            <div class="w-14 h-14 rounded-2xl bg-cream border border-sand flex items-center justify-center mx-auto text-accent mb-4">
-              <i id="placeholderIcon" data-lucide="sparkles" class="w-6 h-6"></i>
+        <!-- VIEW: AI TRIP PLANNER -->
+        <div id="view-planner" class="hidden space-y-6">
+          <div class="luxury-card p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-xl font-bold text-ink">AI Trip Planner</h2>
+                <p class="text-sm text-muted">Generate a day-by-day personalized itinerary powered by Google Gemini.</p>
+              </div>
+              <span class="text-xs font-medium text-muted bg-cream border border-sand px-3 py-1 rounded-full self-start sm:self-auto">
+                Structured AI Suggestions
+              </span>
             </div>
-            <span id="placeholderStageBadge" class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sidebar text-muted border border-sand mb-3">
-              Upcoming Stage
-            </span>
-            <h2 id="placeholderTitle" class="text-2xl font-bold text-ink">Module Title</h2>
-            <p id="placeholderDesc" class="text-sm sm:text-base text-muted mt-2 leading-relaxed">
-              This module is scheduled for the next implementation stage.
-            </p>
-            <div class="mt-6 flex items-center justify-center gap-3">
-              <button id="backToDashboardBtn" type="button" class="btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Back to Dashboard</span>
-              </button>
+
+            <form id="aiPlannerForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" novalidate>
+              <div>
+                <label for="aiDestination" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Destination *</label>
+                <input id="aiDestination" type="text" placeholder="e.g., Kyoto, Japan" class="input-luxury" required />
+              </div>
+              <div>
+                <label for="aiOrigin" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Starting Location</label>
+                <input id="aiOrigin" type="text" placeholder="e.g., Bengaluru" class="input-luxury" />
+              </div>
+              <div>
+                <label for="aiStartDate" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Departure Date *</label>
+                <input id="aiStartDate" type="date" class="input-luxury" required />
+              </div>
+              <div>
+                <label for="aiDuration" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Duration (Days) *</label>
+                <input id="aiDuration" type="number" min="1" max="30" value="4" class="input-luxury" required />
+              </div>
+              <div>
+                <label for="aiTravelers" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Travelers *</label>
+                <input id="aiTravelers" type="number" min="1" max="20" value="2" class="input-luxury" required />
+              </div>
+              <div>
+                <label for="aiBudget" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Budget (INR) *</label>
+                <input id="aiBudget" type="number" min="1000" step="1000" value="80000" class="input-luxury" required />
+              </div>
+              <div>
+                <label for="aiPace" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Travel Pace</label>
+                <select id="aiPace" class="input-luxury">
+                  <option value="RELAXED">Relaxed</option>
+                  <option value="MODERATE" selected>Moderate</option>
+                  <option value="PACKED">Packed</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="aiInterests" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Interests (comma-separated)</label>
+                <input id="aiInterests" type="text" value="Culture, Food, Nature" placeholder="Adventure, Nature, Food, Culture, Shopping" class="input-luxury" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label for="aiNotes" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Additional Preferences</label>
+                <textarea id="aiNotes" rows="2" placeholder="Vegetarian food options, scenic viewpoints, boutique stays..." class="input-luxury"></textarea>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <p id="aiPlannerError" class="text-xs font-medium text-red-700 hidden"></p>
+                <button id="aiGenerateBtn" type="submit" class="btn-accent px-6 py-3 text-sm font-semibold inline-flex items-center justify-center gap-2 sm:ml-auto">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Generate AI Itinerary</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div id="aiResultContainer" class="hidden space-y-5"></div>
+        </div>
+
+        <!-- VIEW: EXPLORE DESTINATIONS -->
+        <div id="view-explore" class="hidden space-y-6">
+          <div class="luxury-card p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              <div>
+                <label for="exploreKeyword" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Keyword</label>
+                <input id="exploreKeyword" type="search" placeholder="Search city, country..." class="input-luxury" />
+              </div>
+              <div>
+                <label for="exploreCategory" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Category</label>
+                <select id="exploreCategory" class="input-luxury">
+                  <option value="ALL">All Categories</option>
+                  <option value="Culture">Culture</option>
+                  <option value="Nature">Nature</option>
+                  <option value="Historical">Historical</option>
+                  <option value="Relaxation">Relaxation</option>
+                  <option value="Adventure">Adventure</option>
+                </select>
+              </div>
+              <div>
+                <label for="exploreMaxBudget" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1.5">Max Starting Budget (INR)</label>
+                <input id="exploreMaxBudget" type="number" min="10000" step="10000" placeholder="e.g., 150000" class="input-luxury" />
+              </div>
+              <div>
+                <button id="exploreFilterBtn" type="button" class="btn-primary w-full py-2.5 text-sm font-semibold">Apply Filters</button>
+              </div>
+            </div>
+          </div>
+          <div id="exploreGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- VIEW: MY TRIPS -->
+        <div id="view-trips" class="hidden space-y-6">
+          <div id="myTripsList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+          <div id="myTripsEmpty" class="hidden luxury-card p-10 text-center">
+            <p class="text-base font-semibold text-ink">No saved trips found</p>
+            <p class="text-sm text-muted mt-1">Sign in and create a trip from the Dashboard or AI Trip Planner.</p>
+          </div>
+          <div id="tripItineraryDrawer" class="hidden luxury-card p-6 space-y-4"></div>
+        </div>
+
+        <!-- VIEW: BUDGET PLANNER -->
+        <div id="view-budget" class="hidden space-y-6">
+          <div class="luxury-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-ink">Trip Budget Planner</h2>
+              <p class="text-sm text-muted">Compare estimated allocations with actual spending across categories.</p>
+            </div>
+            <div class="w-full sm:w-72">
+              <select id="budgetTripSelect" class="input-luxury"></select>
+            </div>
+          </div>
+          <div id="budgetDetailsContainer" class="space-y-5"></div>
+        </div>
+
+        <!-- VIEW: SAVED PLACES -->
+        <div id="view-saved" class="hidden space-y-6">
+          <div id="savedPlacesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+          <div id="savedPlacesEmpty" class="hidden luxury-card p-10 text-center">
+            <p class="text-base font-semibold text-ink">No saved places yet</p>
+            <p class="text-sm text-muted mt-1">Tap the heart icon on any destination to add it to your wishlist.</p>
+          </div>
+        </div>
+
+        <!-- VIEW: SETTINGS -->
+        <div id="view-settings" class="hidden space-y-6 max-w-2xl">
+          <div class="luxury-card p-6 space-y-4">
+            <h2 class="text-lg font-bold text-ink">Account &amp; Backend Status</h2>
+            <div class="p-4 rounded-xl bg-cream border border-sand space-y-2 text-sm">
+              <div class="flex justify-between"><span class="text-muted">Account</span><span id="settingsAccountEmail" class="font-semibold text-ink">Not signed in</span></div>
+              <div class="flex justify-between"><span class="text-muted">Backend API</span><span id="settingsApiStatus" class="font-semibold text-ink">Checking...</span></div>
+            </div>
+            <div class="flex gap-3">
+              <button id="settingsAuthBtn" type="button" class="btn-primary px-5 py-2.5 text-sm font-semibold">Sign In</button>
+              <button id="settingsCheckHealthBtn" type="button" class="btn-secondary px-5 py-2.5 text-sm font-semibold">Re-check Backend</button>
             </div>
           </div>
         </div>
 
       </main>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="bg-white border border-sand rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="authModalTitle" class="text-xl font-bold text-ink">Welcome back</h3>
+          <p id="authModalSubtitle" class="text-xs text-muted mt-1">Sign in to sync your trips and saved destinations.</p>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-cream" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-1 p-1 rounded-xl bg-sidebar mt-4">
+        <button id="authTabLogin" type="button" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-white text-ink shadow-xs">Sign In</button>
+        <button id="authTabRegister" type="button" class="flex-1 py-2 text-xs font-semibold rounded-lg text-muted hover:text-ink">Create Account</button>
+      </div>
+
+      <form id="authForm" class="space-y-3.5 mt-4" novalidate>
+        <div id="authNameGroup" class="hidden">
+          <label for="authFullName" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1">Full Name</label>
+          <input id="authFullName" type="text" placeholder="Ananya Sharma" class="input-luxury" />
+        </div>
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="ananya@aitravelplan.app" class="input-luxury" required />
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold uppercase tracking-wide text-muted mb-1">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" class="input-luxury" required />
+        </div>
+        <p id="authError" class="text-xs font-medium text-red-700 hidden"></p>
+        <button id="authSubmitBtn" type="submit" class="btn-primary w-full py-2.5 text-sm font-semibold">Sign In</button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-sand flex items-center justify-between text-xs text-muted">
+        <span>Demo explorer account:</span>
+        <button id="fillDemoAccountBtn" type="button" class="font-semibold text-accent hover:underline">Use Demo Credentials</button>
+      </div>
     </div>
   </div>
 
@@ -471,9 +643,9 @@
             <span id="modalTripBudget" class="font-semibold text-ink"></span>
           </div>
         </div>
-        <p class="text-xs text-muted mt-4">
-          Note: All budget figures are initial estimates. Full AI itinerary editing and expense tracking will be enabled in upcoming stages.
-        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button id="modalOpenFullTripBtn" type="button" class="btn-primary px-4 py-2 text-xs font-semibold">Open in My Trips</button>
+        </div>
       </div>
     </div>
   </div>
@@ -482,6 +654,8 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Modular Vanilla JavaScript -->
+  <script src="./js/api.js"></script>
+  <script src="./js/auth.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/components.js"></script>
   <script src="./js/app.js"></script>

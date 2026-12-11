@@ -11,5 +11,6 @@ public class TravelPlannerApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(TravelPlannerApplication.class, args);
+        System.out.println("Backend is activated ....");
     }
 }

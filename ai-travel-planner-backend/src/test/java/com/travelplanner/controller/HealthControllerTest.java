@@ -20,6 +20,14 @@ class HealthControllerTest {
     private MockMvc mockMvc;
 
     @Test
+    void getSimpleHealthReturnsUpAndApplicationName() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.application").value("AI Travel Plan"));
+    }
+
+    @Test
     void getHealthReturnsUp() throws Exception {
         mockMvc.perform(get("/api/v1/health"))
                 .andExpect(status().isOk())
